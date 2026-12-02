@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Published marketplace version to mirror to GitHub Packages
+        description: Leave empty for validation only; otherwise published version to mirror
         type: string
         required: false
 
