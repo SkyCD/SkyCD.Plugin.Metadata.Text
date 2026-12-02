@@ -1,0 +1,15 @@
+name: Shared plugin release validation pilot
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  validate:
+    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@a294ed843d97f428b860e9ff98e9d7d43384ecfd
+    with:
+      publish: false

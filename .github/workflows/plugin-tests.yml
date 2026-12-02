@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name != 'workflow_dispatch'
     name: Build & test (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -52,3 +53,10 @@ jobs:
           name: plugin-tests-${{ matrix.os }}
           path: ${{ runner.temp }}/plugin-test-results
           if-no-files-found: ignore
+
+  shared-release-pilot:
+    if: github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/shared-release-pilot.yml
