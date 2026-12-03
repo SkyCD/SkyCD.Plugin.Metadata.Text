@@ -19,7 +19,8 @@ permissions:
 
 jobs:
   release:
-    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@68bffee26d97847deec73c2fb5be9f6934f0df14
+    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@main
     with:
       publish: true
       version: ${{ inputs.version || '' }}
+      native-package-check: paths
