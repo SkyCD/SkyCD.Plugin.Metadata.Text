@@ -1,8 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkiaSharp;
-using SkyCD.Plugin.Preview.Export;
+using SkyCD.Plugin.Imaging;
 
 namespace SkyCD.Plugin.Metadata.Text.Export;
 
@@ -40,36 +39,14 @@ public sealed class SkiaTextThumbnailRenderer : ITextThumbnailRenderer
 
     private static byte[]? RenderCore(string text, int maxDimension, CancellationToken cancellationToken)
     {
-        using var page = SkiaPageRenderer.TryCreate(maxDimension);
+        using var page = DocumentThumbnailRenderer.TryCreate(maxDimension);
         if (page is null)
         {
             return null;
         }
 
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
-        var font = page.GetFont(SKFontStyle.Normal);
-
-        foreach (var token in SkiaPageText.TokenizePreservingNewlines(text))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (token == "\n")
-            {
-                page.AdvanceLine();
-                if (page.IsFinished)
-                {
-                    break;
-                }
-
-                continue;
-            }
-
-            if (!page.TryDrawToken(font, token))
-            {
-                break;
-            }
-        }
-
+        page.TryDrawText(text, cancellationToken: cancellationToken);
         return page.EncodePng();
     }
 }
