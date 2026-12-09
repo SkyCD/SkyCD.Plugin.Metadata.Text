@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Text;
@@ -99,8 +100,7 @@ public class TextMetadataPluginTests
         var options = new TextPluginOptions(maxExcerptCharacters: 500);
         var text = TextFixtures.HugeSingleLine(200_000);
 
-        var result = await new TextMetadataPlugin(options).ExtractAsync(
-            new MediaItem(".log", "text/plain", text.Length), new ByteArrayMediaSource(text), null, CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(options), ".log", new ByteArrayMetadataStream(text), CancellationToken.None);
 
         Assert.Equal(1L, Integer(result, TextSchema.LineCount));
         Assert.Equal(500, Text(result, TextSchema.TextExcerpt)!.Length);
@@ -112,11 +112,7 @@ public class TextMetadataPluginTests
     public async Task ExcerptIsCutAtTheBound_AndTruncationIsReported()
     {
         var options = new TextPluginOptions(maxExcerptCharacters: 10);
-        var result = await new TextMetadataPlugin(options).ExtractAsync(
-            new MediaItem(".txt", "text/plain", TextFixtures.Utf8().Length),
-            new ByteArrayMediaSource(TextFixtures.Utf8()),
-            null,
-            CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(options), ".txt", new ByteArrayMetadataStream(TextFixtures.Utf8()), CancellationToken.None);
 
         Assert.Equal(10, Text(result, TextSchema.TextExcerpt)!.Length);
         Assert.True(Boolean(result, TextSchema.ExcerptTruncated));
@@ -128,9 +124,8 @@ public class TextMetadataPluginTests
         var options = new TextPluginOptions(maxScanBytes: 64);
         var text = TextFixtures.Utf8(new string('y', 4096));
 
-        var source = new ByteArrayMediaSource(text);
-        var result = await new TextMetadataPlugin(options).ExtractAsync(
-            new MediaItem(".log", "text/plain", text.Length), source, null, CancellationToken.None);
+        var source = new ByteArrayMetadataStream(text);
+        var result = await GatherAsync(new TextMetadataPlugin(options), ".log", source, CancellationToken.None);
 
         Assert.False(Boolean(result, TextSchema.ScanComplete));
         Assert.True(Boolean(result, TextSchema.ExcerptTruncated));
@@ -159,11 +154,7 @@ public class TextMetadataPluginTests
         var options = new TextPluginOptions(maxScanBytes: 64);
         var text = TextFixtures.Utf8(new string('a', 62) + "☕ trailing");
 
-        var result = await new TextMetadataPlugin(options).ExtractAsync(
-            new MediaItem(".txt", "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            null,
-            CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(options), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
         Assert.Equal("utf-8", Text(result, TextSchema.Encoding));
         Assert.DoesNotContain("\uFFFD", Text(result, TextSchema.TextExcerpt), StringComparison.Ordinal);
@@ -220,18 +211,17 @@ public class TextMetadataPluginTests
         Assert.Equal(0L, Integer(result, TextSchema.LineCount));
         Assert.Equal(0L, Integer(result, TextSchema.CharacterCount));
         Assert.True(Boolean(result, TextSchema.ScanComplete));
-        Assert.DoesNotContain(result.Values, value => value.Key == TextSchema.TextExcerpt);
+        Assert.DoesNotContain(TextSchema.TextExcerpt, result.Keys);
     }
 
     [Fact]
     public async Task OversizedSource_IsRejectedBeforeAnyByteIsRead()
     {
         var text = TextFixtures.Utf8(new string('z', 4096));
-        var source = new ByteArrayMediaSource(text);
+        var source = new ByteArrayMetadataStream(text);
         var plugin = new TextMetadataPlugin(new TextPluginOptions(maxSourceBytes: text.Length - 1));
 
-        await Assert.ThrowsAsync<TextSourceTooLargeException>(() => plugin.ExtractAsync(
-            new MediaItem(".txt", "text/plain", text.Length), source, null, CancellationToken.None));
+        await Assert.ThrowsAsync<TextSourceTooLargeException>(() => GatherAsync(plugin, ".txt", source, CancellationToken.None));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -240,12 +230,11 @@ public class TextMetadataPluginTests
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var text = TextFixtures.Utf8();
-        var source = new ByteArrayMediaSource(text);
+        var source = new ByteArrayMetadataStream(text);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new TextMetadataPlugin().ExtractAsync(
-            new MediaItem(".txt", "text/plain", text.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new TextMetadataPlugin(), ".txt", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -256,16 +245,8 @@ public class TextMetadataPluginTests
         var schema = TextSchema.Metadata;
         var result = await ExtractAsync(TextFixtures.Markdown(), ".md");
 
-        Assert.NotEmpty(result.Values);
-        foreach (var value in result.Values)
-        {
-            var field = schema.Fields.SingleOrDefault(candidate => candidate.Key == value.Key);
-            Assert.NotNull(field);
-            Assert.Equal(field!.Type, value.Type);
-        }
-
-        Assert.Equal(result.Values.Count,
-            result.Values.Select(value => value.Key).Distinct(StringComparer.Ordinal).Count());
+        Assert.NotEmpty(result);
+        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
     }
 
     [Fact]
@@ -297,19 +278,27 @@ public class TextMetadataPluginTests
         _ => TextFixtures.Latin1()
     };
 
-    internal static Task<MediaExtractionResult> ExtractAsync(byte[] text, string extension) =>
-        new TextMetadataPlugin().ExtractAsync(
-            new MediaItem(extension, "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            progress: null,
-            CancellationToken.None);
+    internal static Task<Dictionary<string, object>> ExtractAsync(byte[] text, string extension) =>
+        GatherAsync(new TextMetadataPlugin(), extension, new ByteArrayMetadataStream(text), CancellationToken.None);
 
-    internal static string? Text(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Text;
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer plugin, string extension,
+        ByteArrayMetadataStream stream, CancellationToken token)
+    {
+        using (stream)
+        using (var input = new MetadataGatheringInput("fixture" + extension, stream))
+        {
+            var properties = new Dictionary<string, object>();
+            await plugin.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
+            return properties;
+        }
+    }
 
-    internal static long? Integer(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Integer;
+    internal static string? Text(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as string;
 
-    internal static bool? Boolean(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Boolean;
+    internal static long? Integer(Dictionary<string, object> properties, string key) =>
+        properties.TryGetValue(key, out var value) ? Convert.ToInt64(value) : null;
+
+    internal static bool? Boolean(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as bool?;
 }

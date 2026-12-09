@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Text;
 using System.Threading;
@@ -22,7 +23,7 @@ public class TextPreviewPluginTests
         Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
         Assert.Equal(TextSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.text.preview", descriptor.Schema.Id);
-        Assert.Empty(descriptor.Schema.Fields);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
@@ -30,7 +31,7 @@ public class TextPreviewPluginTests
     {
         var result = await RenderAsync(TextFixtures.Utf8(), ".txt");
 
-        var artifact = Assert.Single(result.Artifacts, candidate => candidate.ContentType == "text/plain");
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
 
         // text/plain is what makes the browser render it inertly rather than as markup.
         Assert.Equal("text/plain", artifact.ContentType);
@@ -53,9 +54,7 @@ public class TextPreviewPluginTests
                      TextFixtures.Latin1(shared)
                  })
         {
-            var artifact = Assert.Single(
-                (await RenderAsync(source, ".txt")).Artifacts,
-                candidate => candidate.ContentType == "text/plain");
+            var artifact = Assert.IsType<MediaPreviewArtifact>(await RenderAsync(source, ".txt"));
             var bytes = artifact.Data.ToArray();
 
             Assert.False(bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF,
@@ -67,9 +66,7 @@ public class TextPreviewPluginTests
     [Fact]
     public async Task HtmlSource_IsEmittedAsInertTextWithItsMarkupIntact()
     {
-        var artifact = Assert.Single(
-            (await RenderAsync(TextFixtures.Html(), ".html")).Artifacts,
-            candidate => candidate.ContentType == "text/plain");
+        var artifact = Assert.IsType<MediaPreviewArtifact>(await RenderAsync(TextFixtures.Html(), ".html"));
         var text = Decode(artifact.Data.ToArray());
 
         // Nothing is parsed, stripped, executed or resolved; the consumer receives characters to display.
@@ -84,34 +81,23 @@ public class TextPreviewPluginTests
         var options = new TextPluginOptions(maxExcerptCharacters: 120);
         var text = TextFixtures.HugeSingleLine(50_000);
 
-        var artifact = Assert.Single(
-            (await new TextPreviewPlugin(options).GeneratePreviewAsync(
-                new MediaItem(".log", "text/plain", text.Length),
-                new ByteArrayMediaSource(text),
-                null,
-                CancellationToken.None)).Artifacts,
-            candidate => candidate.ContentType == "text/plain");
+        var artifact = Assert.IsType<MediaPreviewArtifact>(await GatherPreviewAsync(new TextPreviewPlugin(options, new StubRenderer(false, null)), ".log", new ByteArrayMetadataStream(text), CancellationToken.None));
 
         Assert.Equal(120, Decode(artifact.Data.ToArray()).Length);
     }
 
     [Fact]
-    public async Task RenderedExcerpt_IsPublishedAfterTheTextArtifact()
+    public async Task RenderedExcerpt_IsPublishedAsThePreview()
     {
         var text = TextFixtures.Utf8();
         var image = new byte[] { 0x89, 0x50, 0x4E, 0x47 };
         var renderer = new StubRenderer(available: true, image: image);
 
-        var result = await new TextPreviewPlugin(TextPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".txt", "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new TextPreviewPlugin(TextPluginOptions.Default, renderer), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
-        Assert.Equal(2, result.Artifacts.Count);
-        Assert.Equal("text/plain", result.Artifacts[0].ContentType);
-        Assert.Equal("image/png", result.Artifacts[1].ContentType);
-        Assert.Equal(image, result.Artifacts[1].Data.ToArray());
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
+        Assert.Equal("image/png", artifact.ContentType);
+        Assert.Equal(image, artifact.Data.ToArray());
 
         // The renderer draws exactly the published excerpt at the configured page bound.
         Assert.Equal(TextFixtures.Sample, renderer.Text);
@@ -122,13 +108,12 @@ public class TextPreviewPluginTests
     public async Task MissingRenderer_StillPublishesTheTextArtifact()
     {
         var text = TextFixtures.Utf8();
-        var source = new ByteArrayMediaSource(text);
+        var source = new ByteArrayMetadataStream(text);
         var renderer = new StubRenderer(available: false, image: null);
 
-        var result = await new TextPreviewPlugin(TextPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".txt", "text/plain", text.Length), source, null, CancellationToken.None);
+        var result = await GatherPreviewAsync(new TextPreviewPlugin(TextPluginOptions.Default, renderer), ".txt", source, CancellationToken.None);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("text/plain", artifact.ContentType);
 
         // The readable excerpt does not depend on any rasterizer being usable.
@@ -142,13 +127,9 @@ public class TextPreviewPluginTests
         var text = TextFixtures.Utf8();
         var renderer = new StubRenderer(available: true, image: null);
 
-        var result = await new TextPreviewPlugin(TextPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".txt", "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new TextPreviewPlugin(TextPluginOptions.Default, renderer), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("text/plain", artifact.ContentType);
         Assert.Equal(1, renderer.CallCount);
     }
@@ -159,13 +140,9 @@ public class TextPreviewPluginTests
         var renderer = new StubRenderer(available: true, image: [0x89, 0x50, 0x4E, 0x47]);
         var text = TextFixtures.Empty();
 
-        var result = await new TextPreviewPlugin(TextPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".txt", "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new TextPreviewPlugin(TextPluginOptions.Default, renderer), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, renderer.CallCount);
     }
 
@@ -175,14 +152,9 @@ public class TextPreviewPluginTests
         var text = TextFixtures.Utf8(new string('w', 400) + "\nsecond line");
         var plugin = new TextPreviewPlugin(new TextPluginOptions(maxThumbnailDimension: 320));
 
-        var result = await plugin.GeneratePreviewAsync(
-            new MediaItem(".txt", "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(plugin, ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
-        Assert.Equal(2, result.Artifacts.Count);
-        var artifact = result.Artifacts[1];
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
 
         var bytes = artifact.Data.ToArray();
@@ -205,12 +177,11 @@ public class TextPreviewPluginTests
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var text = TextFixtures.Utf8();
-        var source = new ByteArrayMediaSource(text);
+        var source = new ByteArrayMetadataStream(text);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new TextPreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(".txt", "text/plain", text.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherPreviewAsync(new TextPreviewPlugin(), ".txt", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -226,12 +197,16 @@ public class TextPreviewPluginTests
         Assert.Equal(before, text);
     }
 
-    private static async Task<MediaPreviewResult> RenderAsync(byte[] text, string extension) =>
-        await new TextPreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(extension, "text/plain", text.Length),
-            new ByteArrayMediaSource(text),
-            progress: null,
-            CancellationToken.None);
+    private static Task<MediaPreviewArtifact?> RenderAsync(byte[] text, string extension) =>
+        GatherPreviewAsync(new TextPreviewPlugin(TextPluginOptions.Default, new StubRenderer(false, null)),
+            extension, new ByteArrayMetadataStream(text), CancellationToken.None);
+
+    private static async Task<MediaPreviewArtifact?> GatherPreviewAsync(TextPreviewPlugin plugin, string extension,
+        ByteArrayMetadataStream stream, CancellationToken token)
+    {
+        var properties = await TextMetadataPluginTests.GatherAsync(plugin, extension, stream, token);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+    }
 
     private static string Decode(byte[] bytes) =>
         new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetString(bytes);

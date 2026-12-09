@@ -23,21 +23,12 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private readonly TextPluginOptions options;
 
@@ -54,43 +45,42 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
     public MediaDescriptor Descriptor =>
         new(TextSchema.Extensions, TextSchema.ContentTypes, TextSchema.Metadata);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var window = await TextSourceReader.ReadWindowAsync(item, source, options, cancellationToken)
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
+        var extension = System.IO.Path.GetExtension(input.FileName) ?? string.Empty;
+        var window = await TextSourceReader.ReadWindowAsync(input, properties, options, cancellationToken)
             .ConfigureAwait(false);
 
-        progress?.Report(new MediaProgress(0.6));
+        input.Progress?.Report(new MediaProgress(0.6));
 
-        var analysis = TextAnalyzer.Analyze(window.Bytes, window.ScanComplete, item.Extension, options);
+        var analysis = TextAnalyzer.Analyze(window.Bytes, window.ScanComplete, extension, options);
 
-        var values = new List<MediaMetadataValue>
-        {
-            new(TextSchema.Encoding, MediaMetadataType.Text, Text: analysis.EncodingName),
-            new(TextSchema.HasByteOrderMark, MediaMetadataType.Boolean, Boolean: analysis.HasByteOrderMark),
-            new(TextSchema.LineEndings, MediaMetadataType.Text, Text: analysis.LineEndings),
-            new(TextSchema.LineCount, MediaMetadataType.Integer, Integer: analysis.LineCount),
-            new(TextSchema.CharacterCount, MediaMetadataType.Integer, Integer: analysis.CharacterCount),
-            new(TextSchema.ByteLength, MediaMetadataType.Integer, Integer: window.SourceLength),
-            new(TextSchema.TextKind, MediaMetadataType.Text, Text: TextAnalyzer.Classify(item.Extension)),
-            new(TextSchema.ScanComplete, MediaMetadataType.Boolean, Boolean: analysis.ScanComplete),
-            new(TextSchema.ExcerptTruncated, MediaMetadataType.Boolean, Boolean: analysis.ExcerptTruncated)
-        };
+        properties[TextSchema.Encoding] = analysis.EncodingName;
+        properties[TextSchema.HasByteOrderMark] = analysis.HasByteOrderMark;
+        properties[TextSchema.LineEndings] = analysis.LineEndings;
+        properties[TextSchema.LineCount] = analysis.LineCount;
+        properties[TextSchema.CharacterCount] = analysis.CharacterCount;
+        if (window.SourceLength is { } sourceLength)
+            properties[TextSchema.ByteLength] = sourceLength;
+        properties[TextSchema.TextKind] = TextAnalyzer.Classify(extension);
+        properties[TextSchema.ScanComplete] = analysis.ScanComplete;
+        properties[TextSchema.ExcerptTruncated] = analysis.ExcerptTruncated;
 
         if (analysis.Excerpt.Length > 0)
         {
-            values.Add(new MediaMetadataValue(TextSchema.TextExcerpt, MediaMetadataType.Text, Text: analysis.Excerpt));
+            properties[TextSchema.TextExcerpt] = analysis.Excerpt;
         }
 
         if (!string.IsNullOrWhiteSpace(analysis.Title))
         {
-            values.Add(new MediaMetadataValue(TextSchema.Title, MediaMetadataType.Text, Text: analysis.Title));
+            properties[TextSchema.Title] = analysis.Title;
         }
 
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(values);
+        input.Progress?.Report(new MediaProgress(1));
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

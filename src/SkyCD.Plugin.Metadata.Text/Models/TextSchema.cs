@@ -67,19 +67,18 @@ public static class TextSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Encoding, MediaMetadataType.Text),
-        new MediaMetadataField(HasByteOrderMark, MediaMetadataType.Boolean),
-        new MediaMetadataField(LineEndings, MediaMetadataType.Text),
-        new MediaMetadataField(LineCount, MediaMetadataType.Integer),
-        new MediaMetadataField(CharacterCount, MediaMetadataType.Integer),
-        new MediaMetadataField(ByteLength, MediaMetadataType.Integer, "byte"),
-        new MediaMetadataField(TextKind, MediaMetadataType.Text),
-        new MediaMetadataField(ScanComplete, MediaMetadataType.Boolean),
-        new MediaMetadataField(TextExcerpt, MediaMetadataType.Text),
-        new MediaMetadataField(ExcerptTruncated, MediaMetadataType.Boolean),
-        new MediaMetadataField(Title, MediaMetadataType.Text)
+        new MediaMetadataField(Encoding),
+        new MediaMetadataField(HasByteOrderMark),
+        new MediaMetadataField(LineEndings),
+        new MediaMetadataField(LineCount),
+        new MediaMetadataField(CharacterCount),
+        new MediaMetadataField(ByteLength, "byte"),
+        new MediaMetadataField(TextKind),
+        new MediaMetadataField(ScanComplete),
+        new MediaMetadataField(TextExcerpt),
+        new MediaMetadataField(ExcerptTruncated),
+        new MediaMetadataField(Title)
     ]);
 
-    /// <summary>Preview results carry the excerpt itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }
