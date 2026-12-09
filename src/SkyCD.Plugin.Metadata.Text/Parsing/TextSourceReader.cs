@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -8,7 +9,7 @@ using SkyCD.Plugin.Metadata.Text.Models;
 namespace SkyCD.Plugin.Metadata.Text.Parsing;
 
 /// <summary>The leading window read from a source, and whether it was the whole file.</summary>
-internal sealed record TextWindow(byte[] Bytes, bool ScanComplete, long SourceLength);
+internal sealed record TextWindow(byte[] Bytes, bool ScanComplete, long? SourceLength);
 
 /// <summary>
 /// Reads a bounded leading window of a source.
@@ -23,16 +24,16 @@ internal static class TextSourceReader
     private const int ChunkBytes = 64 * 1024;
 
     public static async Task<TextWindow> ReadWindowAsync(
-        MediaItem item,
-        IMediaSource source,
+        MetadataGatheringInput input,
+        IDictionary<string, object> properties,
         TextPluginOptions options,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var length = source.Length > 0 ? source.Length : item.Length;
+        var source = input.Stream;
+        var length = source.CanSeek ? source.Length :
+            properties.TryGetValue("Length", out var value) && value is long knownLength ? knownLength : (long?)null;
         if (length < 0)
         {
             throw new TextDecodeException("the source reports a negative length");
@@ -41,16 +42,16 @@ internal static class TextSourceReader
         if (length == 0)
         {
             // An empty file is a legitimate empty text document, not a failure; the analyzer reports zero
-            // lines and zero characters, and the preview capability then produces no artifact.
+            // lines and zero characters, and the gatherer produces no preview.
             return new TextWindow([], ScanComplete: true, SourceLength: 0);
         }
 
         if (length > options.MaxSourceBytes)
         {
-            throw new TextSourceTooLargeException(length, options.MaxSourceBytes);
+            throw new TextSourceTooLargeException(length.Value, options.MaxSourceBytes);
         }
 
-        var windowLength = (int)Math.Min(length, options.MaxScanBytes);
+        var windowLength = (int)Math.Min(length ?? options.MaxSourceBytes, options.MaxScanBytes);
         var buffer = new byte[windowLength];
         var offset = 0;
 
@@ -59,14 +60,16 @@ internal static class TextSourceReader
             cancellationToken.ThrowIfCancellationRequested();
 
             var count = Math.Min(ChunkBytes, windowLength - offset);
-            var chunk = await source.ReadAsync(offset, count, cancellationToken).ConfigureAwait(false);
-            if (chunk.Length != count)
+            var read = await source.ReadAsync(buffer.AsMemory(offset, count), cancellationToken).ConfigureAwait(false);
+            if (read == 0)
             {
-                throw new TextDecodeException($"the source returned {chunk.Length} of {count} requested bytes");
+                if (length.HasValue)
+                    throw new TextDecodeException($"the source ended at {offset} of {length} bytes");
+
+                return new TextWindow(buffer[..offset], ScanComplete: true, SourceLength: offset);
             }
 
-            chunk.Span.CopyTo(buffer.AsSpan(offset, count));
-            offset += count;
+            offset += read;
         }
 
         return new TextWindow(buffer, windowLength == length, length);
