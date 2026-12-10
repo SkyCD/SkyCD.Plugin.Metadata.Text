@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -14,7 +15,7 @@ public static class TextSchema
     public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.text.preview";
-    public const int PreviewSchemaVersion = 1;
+    public const int PreviewSchemaVersion = 2;
 
     /// <summary>Detected character encoding, for example <c>utf-8</c>, <c>utf-16le</c> or <c>iso-8859-1</c>.</summary>
     public const string Encoding = "Encoding";
@@ -80,5 +81,5 @@ public static class TextSchema
         new MediaMetadataField(Title)
     ]);
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail), new MediaMetadataField(TextExcerpt)]);
 }
