@@ -1,3 +1,5 @@
+using System.Linq;
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Text;
@@ -23,7 +25,7 @@ public class TextPreviewPluginTests
         Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
         Assert.Equal(TextSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.text.preview", descriptor.Schema.Id);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.Schema.Fields.Select(field => field.Key));
     }
 
     [Fact]
@@ -205,7 +207,7 @@ public class TextPreviewPluginTests
         ByteArrayMetadataStream stream, CancellationToken token)
     {
         var properties = await TextMetadataPluginTests.GatherAsync(plugin, extension, stream, token);
-        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        return (properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) ?? properties.GetValueOrDefault(TextSchema.TextExcerpt)) as MediaPreviewArtifact;
     }
 
     private static string Decode(byte[] bytes) =>

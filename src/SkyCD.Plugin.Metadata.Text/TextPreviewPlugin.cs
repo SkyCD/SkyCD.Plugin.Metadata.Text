@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -84,9 +85,14 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
 
         input.Progress?.Report(new MediaProgress(1));
 
-        properties[MetadataPropertyNames.Preview] = png is { Length: > 0 }
-            ? new MediaPreviewArtifact(ThumbnailContentType, png)
-            : new MediaPreviewArtifact(PreviewContentType, Encoding.UTF8.GetBytes(analysis.Excerpt));
+        if (png is { Length: > 0 })
+        {
+            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ThumbnailContentType, png);
+        }
+        else
+        {
+            properties[TextSchema.TextExcerpt] = new MediaPreviewArtifact(PreviewContentType, Encoding.UTF8.GetBytes(analysis.Excerpt));
+        }
 
         return MetadataGatheringResult.Success(SourceId);
     }
