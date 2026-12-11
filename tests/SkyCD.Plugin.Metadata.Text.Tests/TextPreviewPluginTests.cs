@@ -1,5 +1,5 @@
 using System.Linq;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System;
 using System.Text;
