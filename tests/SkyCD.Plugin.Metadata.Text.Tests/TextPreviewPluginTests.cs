@@ -20,12 +20,12 @@ public class TextPreviewPluginTests
     [Fact]
     public void Descriptor_ShareTheAllowListWithAPreviewSchema()
     {
-        var descriptor = new TextPreviewPlugin().Descriptor;
+        var descriptor = new TextPreviewPlugin();
 
-        Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
-        Assert.Equal(TextSchema.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal("skycd.text.preview", descriptor.SchemaId);
-        Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.PropertyKeys);
+        Assert.Equal(TextSchema.Extensions, descriptor.FileExtensions);
+        Assert.Equal(TextSchema.ContentTypes, descriptor.FileContentTypes);
+        Assert.Equal("skycd.text.preview", descriptor.OutputSchemaId);
+        Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.OutputPropertyKeys);
     }
 
     [Fact]

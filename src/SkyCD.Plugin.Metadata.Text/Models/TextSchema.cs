@@ -67,8 +67,11 @@ public static class TextSchema
         "application/x-yaml", "application/toml", "application/x-sh"
     ];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [ByteLength] = "byte"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Encoding,
         HasByteOrderMark,
         LineEndings,
@@ -80,10 +83,7 @@ public static class TextSchema
         TextExcerpt,
         ExcerptTruncated,
         Title
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [ByteLength] = "byte"
-    });
+    ];
 
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail, TextExcerpt]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail, TextExcerpt];
 }

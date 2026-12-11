@@ -18,11 +18,9 @@ namespace SkyCD.Plugin.Metadata.Text;
 /// </remarks>
 public sealed class TextMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Text Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -42,8 +40,14 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        TextSchema.Metadata with { Extensions = TextSchema.Extensions, ContentTypes = TextSchema.ContentTypes };
+    public string OutputSchemaId => TextSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => TextSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => TextSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => TextSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => TextSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => TextSchema.ContentTypes;
+    public int FilePriority => 0;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

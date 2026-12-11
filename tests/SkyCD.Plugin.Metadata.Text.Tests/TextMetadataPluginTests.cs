@@ -17,21 +17,21 @@ public class TextMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsTheDocumentedAllowListOnly()
     {
-        var descriptor = new TextMetadataPlugin().Descriptor;
+        var descriptor = new TextMetadataPlugin();
 
-        Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
-        Assert.Equal("skycd.text.metadata", descriptor.SchemaId);
-        Assert.Equal(1, descriptor.SchemaVersion);
+        Assert.Equal(TextSchema.Extensions, descriptor.FileExtensions);
+        Assert.Equal("skycd.text.metadata", descriptor.OutputSchemaId);
+        Assert.Equal(1, descriptor.OutputSchemaVersion);
 
-        Assert.Contains(".txt", descriptor.Extensions);
-        Assert.Contains(".md", descriptor.Extensions);
-        Assert.Contains(".csv", descriptor.Extensions);
-        Assert.Contains(".cs", descriptor.Extensions);
+        Assert.Contains(".txt", descriptor.FileExtensions);
+        Assert.Contains(".md", descriptor.FileExtensions);
+        Assert.Contains(".csv", descriptor.FileExtensions);
+        Assert.Contains(".cs", descriptor.FileExtensions);
 
         // Office documents are out of scope and must not be claimed.
-        Assert.DoesNotContain(".docx", descriptor.Extensions);
-        Assert.DoesNotContain(".xlsx", descriptor.Extensions);
-        Assert.DoesNotContain(".pdf", descriptor.Extensions);
+        Assert.DoesNotContain(".docx", descriptor.FileExtensions);
+        Assert.DoesNotContain(".xlsx", descriptor.FileExtensions);
+        Assert.DoesNotContain(".pdf", descriptor.FileExtensions);
     }
 
     [Theory]
@@ -242,11 +242,10 @@ public class TextMetadataPluginTests
     [Fact]
     public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
     {
-        var schema = TextSchema.Metadata;
         var result = await ExtractAsync(TextFixtures.Markdown(), ".md");
 
         Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
+        Assert.All(result.Keys, key => Assert.Contains(key, TextSchema.MetadataPropertyKeys));
     }
 
     [Fact]
