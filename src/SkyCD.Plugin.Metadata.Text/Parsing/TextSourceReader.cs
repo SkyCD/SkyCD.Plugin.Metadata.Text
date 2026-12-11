@@ -36,7 +36,7 @@ internal static class TextSourceReader
             properties.TryGetValue("Length", out var value) && value is long knownLength ? knownLength : (long?)null;
         if (length < 0)
         {
-            throw new TextDecodeException("the source reports a negative length");
+            throw new TextInvalidLengthException();
         }
 
         if (length == 0)
@@ -64,7 +64,7 @@ internal static class TextSourceReader
             if (read == 0)
             {
                 if (length.HasValue)
-                    throw new TextDecodeException($"the source ended at {offset} of {length} bytes");
+                    throw new TextTruncatedSourceException(offset, length.Value);
 
                 return new TextWindow(buffer[..offset], ScanComplete: true, SourceLength: offset);
             }

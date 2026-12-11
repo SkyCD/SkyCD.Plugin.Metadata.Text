@@ -46,7 +46,7 @@ internal static class TextAnalyzer
         }
         catch (DecoderFallbackException exception)
         {
-            throw new TextDecodeException($"the payload is not valid {encoding.Name}", exception);
+            throw new TextInvalidEncodingException(encoding.Name, exception);
         }
 
         RejectBinaryContent(text, options.BinaryDetectionWindowBytes, options.MaxBinaryControlRatio);
