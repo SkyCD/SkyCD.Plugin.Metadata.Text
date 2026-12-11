@@ -17,7 +17,7 @@ public class TextMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsTheDocumentedAllowListOnly()
     {
-        var descriptor = new TextMetadataPlugin();
+        var descriptor = new TextMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Equal(TextSchema.Extensions, descriptor.SupportedExtensions);
 
@@ -98,7 +98,7 @@ public class TextMetadataPluginTests
         var options = new TextPluginOptions(maxExcerptCharacters: 500);
         var text = TextFixtures.HugeSingleLine(200_000);
 
-        var result = await GatherAsync(new TextMetadataPlugin(options), ".log", new ByteArrayMetadataStream(text), CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(new RecordingTranslationRegistry(), options), ".log", new ByteArrayMetadataStream(text), CancellationToken.None);
 
         Assert.Equal(1L, Integer(result, TextSchema.LineCount));
         Assert.Equal(500, Text(result, TextSchema.TextExcerpt)!.Length);
@@ -110,7 +110,7 @@ public class TextMetadataPluginTests
     public async Task ExcerptIsCutAtTheBound_AndTruncationIsReported()
     {
         var options = new TextPluginOptions(maxExcerptCharacters: 10);
-        var result = await GatherAsync(new TextMetadataPlugin(options), ".txt", new ByteArrayMetadataStream(TextFixtures.Utf8()), CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(new RecordingTranslationRegistry(), options), ".txt", new ByteArrayMetadataStream(TextFixtures.Utf8()), CancellationToken.None);
 
         Assert.Equal(10, Text(result, TextSchema.TextExcerpt)!.Length);
         Assert.True(Boolean(result, TextSchema.ExcerptTruncated));
@@ -123,7 +123,7 @@ public class TextMetadataPluginTests
         var text = TextFixtures.Utf8(new string('y', 4096));
 
         var source = new ByteArrayMetadataStream(text);
-        var result = await GatherAsync(new TextMetadataPlugin(options), ".log", source, CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(new RecordingTranslationRegistry(), options), ".log", source, CancellationToken.None);
 
         Assert.False(Boolean(result, TextSchema.ScanComplete));
         Assert.True(Boolean(result, TextSchema.ExcerptTruncated));
@@ -152,7 +152,7 @@ public class TextMetadataPluginTests
         var options = new TextPluginOptions(maxScanBytes: 64);
         var text = TextFixtures.Utf8(new string('a', 62) + "☕ trailing");
 
-        var result = await GatherAsync(new TextMetadataPlugin(options), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
+        var result = await GatherAsync(new TextMetadataPlugin(new RecordingTranslationRegistry(), options), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
         Assert.Equal("utf-8", Text(result, TextSchema.Encoding));
         Assert.DoesNotContain("\uFFFD", Text(result, TextSchema.TextExcerpt), StringComparison.Ordinal);
@@ -217,7 +217,7 @@ public class TextMetadataPluginTests
     {
         var text = TextFixtures.Utf8(new string('z', 4096));
         var source = new ByteArrayMetadataStream(text);
-        var plugin = new TextMetadataPlugin(new TextPluginOptions(maxSourceBytes: text.Length - 1));
+        var plugin = new TextMetadataPlugin(new RecordingTranslationRegistry(), new TextPluginOptions(maxSourceBytes: text.Length - 1));
 
         await Assert.ThrowsAsync<TextSourceTooLargeException>(() => GatherAsync(plugin, ".txt", source, CancellationToken.None));
 
@@ -232,7 +232,7 @@ public class TextMetadataPluginTests
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new TextMetadataPlugin(), ".txt", source, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new TextMetadataPlugin(new RecordingTranslationRegistry()), ".txt", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -267,7 +267,7 @@ public class TextMetadataPluginTests
     };
 
     internal static Task<Dictionary<string, object>> ExtractAsync(byte[] text, string extension) =>
-        GatherAsync(new TextMetadataPlugin(), extension, new ByteArrayMetadataStream(text), CancellationToken.None);
+        GatherAsync(new TextMetadataPlugin(new RecordingTranslationRegistry()), extension, new ByteArrayMetadataStream(text), CancellationToken.None);
 
     internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer plugin, string extension,
         ByteArrayMetadataStream stream, CancellationToken token)

@@ -1,0 +1,11 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        text:
+          exceptions:
+            binary_content_rejected_exception: "Šaltinyje vietoj teksto yra dvejetainių duomenų."
+            text_invalid_encoding_exception: "Šaltinio teksto koduotė netinkama."
+            text_invalid_length_exception: "Šaltinyje nurodytas netinkamas ilgis."
+            text_source_too_large_exception: "Teksto šaltinis viršija palaikomą dydžio ribą."
+            text_truncated_source_exception: "Šaltinis baigėsi anksčiau, nei perskaitomas visas numatytas tekstas."

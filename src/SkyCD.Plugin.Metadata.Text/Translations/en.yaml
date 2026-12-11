@@ -1,0 +1,11 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        text:
+          exceptions:
+            binary_content_rejected_exception: "The source contains binary data instead of text."
+            text_invalid_encoding_exception: "The source contains invalid text encoding."
+            text_invalid_length_exception: "The source reports an invalid length."
+            text_source_too_large_exception: "The text source exceeds the supported size limit."
+            text_truncated_source_exception: "The source ended before all expected text could be read."
