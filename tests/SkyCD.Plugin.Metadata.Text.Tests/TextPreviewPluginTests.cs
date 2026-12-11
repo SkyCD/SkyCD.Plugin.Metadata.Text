@@ -18,14 +18,13 @@ namespace SkyCD.Plugin.Metadata.Text.Tests;
 public class TextPreviewPluginTests
 {
     [Fact]
-    public void Descriptor_ShareTheAllowListWithAPreviewSchema()
+    public void Descriptor_ShareTheAllowList()
     {
         var descriptor = new TextPreviewPlugin();
 
         Assert.Equal(TextSchema.Extensions, descriptor.SupportedExtensions);
         Assert.Equal(TextSchema.ContentTypes, descriptor.SupportedContentTypes);
-        Assert.Equal("skycd.text.preview", descriptor.OutputSchemaId);
-        Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.OutputPropertyKeys);
+
     }
 
     [Fact]

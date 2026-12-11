@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Metadata.Text;
 /// </remarks>
 public sealed class TextMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => TextSchema.MetadataSchemaId;
     public string DisplayName => "Text Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -40,10 +40,6 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => TextSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => TextSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => TextSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => TextSchema.MetadataUnits;
     public IReadOnlyList<string> SupportedExtensions => TextSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => TextSchema.ContentTypes;
     public int GatheringPriority => 0;

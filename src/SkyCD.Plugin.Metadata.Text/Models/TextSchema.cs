@@ -13,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.Text.Models;
 public static class TextSchema
 {
     public const string MetadataSchemaId = "skycd.text.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.text.preview";
-    public const int PreviewSchemaVersion = 2;
 
     /// <summary>Detected character encoding, for example <c>utf-8</c>, <c>utf-16le</c> or <c>iso-8859-1</c>.</summary>
     public const string Encoding = "Encoding";
@@ -67,23 +65,4 @@ public static class TextSchema
         "application/x-yaml", "application/toml", "application/x-sh"
     ];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [ByteLength] = "byte"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Encoding,
-        HasByteOrderMark,
-        LineEndings,
-        LineCount,
-        CharacterCount,
-        ByteLength,
-        TextKind,
-        ScanComplete,
-        TextExcerpt,
-        ExcerptTruncated,
-        Title
-    ];
-
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail, TextExcerpt];
 }

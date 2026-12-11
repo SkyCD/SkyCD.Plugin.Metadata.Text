@@ -20,8 +20,6 @@ public class TextMetadataPluginTests
         var descriptor = new TextMetadataPlugin();
 
         Assert.Equal(TextSchema.Extensions, descriptor.SupportedExtensions);
-        Assert.Equal("skycd.text.metadata", descriptor.OutputSchemaId);
-        Assert.Equal(1, descriptor.OutputSchemaVersion);
 
         Assert.Contains(".txt", descriptor.SupportedExtensions);
         Assert.Contains(".md", descriptor.SupportedExtensions);
@@ -237,15 +235,6 @@ public class TextMetadataPluginTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new TextMetadataPlugin(), ".txt", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
-    }
-
-    [Fact]
-    public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
-    {
-        var result = await ExtractAsync(TextFixtures.Markdown(), ".md");
-
-        Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(key, TextSchema.MetadataPropertyKeys));
     }
 
     [Fact]
