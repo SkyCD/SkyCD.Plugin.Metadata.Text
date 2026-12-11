@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.Text;
 /// <summary>Publishes a PNG of the bounded excerpt, with a plain UTF-8 fallback.</summary>
 public sealed class TextPreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Text Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -55,7 +55,7 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
     }
 
     public MediaDescriptor Descriptor =>
-        new(TextSchema.Extensions, TextSchema.ContentTypes, TextSchema.Preview);
+        TextSchema.Preview with { Extensions = TextSchema.Extensions, ContentTypes = TextSchema.ContentTypes };
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

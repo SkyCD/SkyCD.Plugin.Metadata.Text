@@ -20,8 +20,8 @@ public class TextMetadataPluginTests
         var descriptor = new TextMetadataPlugin().Descriptor;
 
         Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
-        Assert.Equal("skycd.text.metadata", descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
+        Assert.Equal("skycd.text.metadata", descriptor.SchemaId);
+        Assert.Equal(1, descriptor.SchemaVersion);
 
         Assert.Contains(".txt", descriptor.Extensions);
         Assert.Contains(".md", descriptor.Extensions);

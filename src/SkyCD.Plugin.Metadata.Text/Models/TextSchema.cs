@@ -67,7 +67,7 @@ public static class TextSchema
         "application/x-yaml", "application/toml", "application/x-sh"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
         Encoding,
         HasByteOrderMark,
@@ -85,5 +85,5 @@ public static class TextSchema
         [ByteLength] = "byte"
     });
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail, TextExcerpt]);
+    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail, TextExcerpt]);
 }
