@@ -12,6 +12,8 @@ namespace SkyCD.Plugin.Metadata.Text.Models;
 /// </summary>
 public static class TextSchema
 {
+    public const string TextExcerpt = "TextExcerpt";
+
     public const string MetadataSchemaId = "skycd.text.metadata";
 
     public const string PreviewSchemaId = "skycd.text.preview";

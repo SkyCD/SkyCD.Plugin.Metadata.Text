@@ -1,4 +1,3 @@
-using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Linq;
@@ -55,8 +54,8 @@ public class TextMetadataPluginTests
         var result = await ExtractAsync(TextFixtures.Utf16Le(), ".txt");
 
         Assert.Equal("utf-16le", Text(result, TextSchema.Encoding));
-        Assert.Contains("Second line", Text(result, KnownPropertyKeys.TextExcerpt), StringComparison.Ordinal);
-        Assert.Contains("☕", Text(result, KnownPropertyKeys.TextExcerpt), StringComparison.Ordinal);
+        Assert.Contains("Second line", Text(result, TextSchema.TextExcerpt), StringComparison.Ordinal);
+        Assert.Contains("☕", Text(result, TextSchema.TextExcerpt), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -64,7 +63,7 @@ public class TextMetadataPluginTests
     {
         var result = await ExtractAsync(TextFixtures.Latin1("Café résumé"), ".txt");
 
-        Assert.Equal("Café résumé", Text(result, KnownPropertyKeys.TextExcerpt));
+        Assert.Equal("Café résumé", Text(result, TextSchema.TextExcerpt));
     }
 
     [Fact]
@@ -102,7 +101,7 @@ public class TextMetadataPluginTests
         var result = await GatherAsync(new TextMetadataPlugin(options), ".log", new ByteArrayMetadataStream(text), CancellationToken.None);
 
         Assert.Equal(1L, Integer(result, TextSchema.LineCount));
-        Assert.Equal(500, Text(result, KnownPropertyKeys.TextExcerpt)!.Length);
+        Assert.Equal(500, Text(result, TextSchema.TextExcerpt)!.Length);
         Assert.True(Boolean(result, TextSchema.ExcerptTruncated));
         Assert.Equal(200_000L, Integer(result, TextSchema.CharacterCount));
     }
@@ -113,7 +112,7 @@ public class TextMetadataPluginTests
         var options = new TextPluginOptions(maxExcerptCharacters: 10);
         var result = await GatherAsync(new TextMetadataPlugin(options), ".txt", new ByteArrayMetadataStream(TextFixtures.Utf8()), CancellationToken.None);
 
-        Assert.Equal(10, Text(result, KnownPropertyKeys.TextExcerpt)!.Length);
+        Assert.Equal(10, Text(result, TextSchema.TextExcerpt)!.Length);
         Assert.True(Boolean(result, TextSchema.ExcerptTruncated));
     }
 
@@ -156,7 +155,7 @@ public class TextMetadataPluginTests
         var result = await GatherAsync(new TextMetadataPlugin(options), ".txt", new ByteArrayMetadataStream(text), CancellationToken.None);
 
         Assert.Equal("utf-8", Text(result, TextSchema.Encoding));
-        Assert.DoesNotContain("\uFFFD", Text(result, KnownPropertyKeys.TextExcerpt), StringComparison.Ordinal);
+        Assert.DoesNotContain("\uFFFD", Text(result, TextSchema.TextExcerpt), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -194,7 +193,7 @@ public class TextMetadataPluginTests
     {
         var result = await ExtractAsync(TextFixtures.Html(), ".html");
 
-        var excerpt = Text(result, KnownPropertyKeys.TextExcerpt)!;
+        var excerpt = Text(result, TextSchema.TextExcerpt)!;
 
         // The markup survives verbatim as characters: nothing is parsed, stripped, executed or resolved.
         Assert.Contains("<script>alert('x')</script>", excerpt, StringComparison.Ordinal);
@@ -210,7 +209,7 @@ public class TextMetadataPluginTests
         Assert.Equal(0L, Integer(result, TextSchema.LineCount));
         Assert.Equal(0L, Integer(result, TextSchema.CharacterCount));
         Assert.True(Boolean(result, TextSchema.ScanComplete));
-        Assert.DoesNotContain(KnownPropertyKeys.TextExcerpt, result.Keys);
+        Assert.DoesNotContain(TextSchema.TextExcerpt, result.Keys);
     }
 
     [Fact]

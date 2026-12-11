@@ -207,7 +207,7 @@ public class TextPreviewPluginTests
     {
         var properties = await TextMetadataPluginTests.GatherAsync(plugin, extension, stream, token);
         return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[] ??
-            (properties.GetValueOrDefault(KnownPropertyKeys.TextExcerpt) is string excerpt ? Encoding.UTF8.GetBytes(excerpt) : null);
+            (properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) is string excerpt ? Encoding.UTF8.GetBytes(excerpt) : null);
     }
 
     private static string Decode(byte[] bytes) =>

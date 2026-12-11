@@ -90,7 +90,7 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
         }
         else
         {
-            properties[KnownPropertyKeys.TextExcerpt] = analysis.Excerpt;
+            properties[KnownPropertyKeys.Thumbnail] = analysis.Excerpt;
         }
 
         return MetadataGatheringResult.Success(SourceId);
