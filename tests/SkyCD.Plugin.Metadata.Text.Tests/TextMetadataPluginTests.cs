@@ -246,7 +246,7 @@ public class TextMetadataPluginTests
         var result = await ExtractAsync(TextFixtures.Markdown(), ".md");
 
         Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
+        Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
     }
 
     [Fact]

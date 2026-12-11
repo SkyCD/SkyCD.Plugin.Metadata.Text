@@ -25,7 +25,7 @@ public class TextPreviewPluginTests
         Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
         Assert.Equal(TextSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.text.preview", descriptor.Schema.Id);
-        Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.Schema.Fields.Select(field => field.Key));
+        Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.Schema.PropertyKeys);
     }
 
     [Fact]

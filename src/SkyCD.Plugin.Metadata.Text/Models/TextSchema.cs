@@ -1,3 +1,4 @@
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -68,18 +69,21 @@ public static class TextSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Encoding),
-        new MediaMetadataField(HasByteOrderMark),
-        new MediaMetadataField(LineEndings),
-        new MediaMetadataField(LineCount),
-        new MediaMetadataField(CharacterCount),
-        new MediaMetadataField(ByteLength, "byte"),
-        new MediaMetadataField(TextKind),
-        new MediaMetadataField(ScanComplete),
-        new MediaMetadataField(TextExcerpt),
-        new MediaMetadataField(ExcerptTruncated),
-        new MediaMetadataField(Title)
-    ]);
+        Encoding,
+        HasByteOrderMark,
+        LineEndings,
+        LineCount,
+        CharacterCount,
+        ByteLength,
+        TextKind,
+        ScanComplete,
+        TextExcerpt,
+        ExcerptTruncated,
+        Title
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [ByteLength] = "byte"
+    });
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail), new MediaMetadataField(TextExcerpt)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail, TextExcerpt]);
 }
