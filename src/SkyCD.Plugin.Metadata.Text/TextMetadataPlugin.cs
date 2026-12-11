@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -71,7 +72,7 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
 
         if (analysis.Excerpt.Length > 0)
         {
-            properties[TextSchema.TextExcerpt] = analysis.Excerpt;
+            properties[KnownPropertyKeys.TextExcerpt] = analysis.Excerpt;
         }
 
         if (!string.IsNullOrWhiteSpace(analysis.Title))

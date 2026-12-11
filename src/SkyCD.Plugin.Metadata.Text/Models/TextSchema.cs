@@ -36,7 +36,6 @@ public static class TextSchema
     public const string ScanComplete = "ScanComplete";
 
     /// <summary>Bounded leading excerpt, plain text only.</summary>
-    public const string TextExcerpt = "TextExcerpt";
 
     /// <summary>True when the excerpt is shorter than the text that was scanned.</summary>
     public const string ExcerptTruncated = "ExcerptTruncated";

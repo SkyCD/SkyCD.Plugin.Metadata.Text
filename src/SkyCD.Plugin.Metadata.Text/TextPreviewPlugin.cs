@@ -86,11 +86,11 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
 
         if (png is { Length: > 0 })
         {
-            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ThumbnailContentType, png);
+            properties[KnownPropertyKeys.Thumbnail] = png;
         }
         else
         {
-            properties[TextSchema.TextExcerpt] = new MediaPreviewArtifact(PreviewContentType, Encoding.UTF8.GetBytes(analysis.Excerpt));
+            properties[KnownPropertyKeys.TextExcerpt] = analysis.Excerpt;
         }
 
         return MetadataGatheringResult.Success(SourceId);
