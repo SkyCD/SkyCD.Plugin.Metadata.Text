@@ -1,4 +1,5 @@
-using SkyCD.SDK.Capabilities.Properties;
+using System;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -11,11 +12,11 @@ namespace SkyCD.Plugin.Metadata.Text.Models;
 /// </summary>
 public static class TextSchema
 {
+    public const string TextExcerpt = "TextExcerpt";
+
     public const string MetadataSchemaId = "skycd.text.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.text.preview";
-    public const int PreviewSchemaVersion = 2;
 
     /// <summary>Detected character encoding, for example <c>utf-8</c>, <c>utf-16le</c> or <c>iso-8859-1</c>.</summary>
     public const string Encoding = "Encoding";
@@ -37,7 +38,6 @@ public static class TextSchema
     public const string ScanComplete = "ScanComplete";
 
     /// <summary>Bounded leading excerpt, plain text only.</summary>
-    public const string TextExcerpt = "TextExcerpt";
 
     /// <summary>True when the excerpt is shorter than the text that was scanned.</summary>
     public const string ExcerptTruncated = "ExcerptTruncated";
@@ -66,20 +66,4 @@ public static class TextSchema
         "application/x-yaml", "application/toml", "application/x-sh"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(Encoding),
-        new MediaMetadataField(HasByteOrderMark),
-        new MediaMetadataField(LineEndings),
-        new MediaMetadataField(LineCount),
-        new MediaMetadataField(CharacterCount),
-        new MediaMetadataField(ByteLength, "byte"),
-        new MediaMetadataField(TextKind),
-        new MediaMetadataField(ScanComplete),
-        new MediaMetadataField(TextExcerpt),
-        new MediaMetadataField(ExcerptTruncated),
-        new MediaMetadataField(Title)
-    ]);
-
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail), new MediaMetadataField(TextExcerpt)]);
 }

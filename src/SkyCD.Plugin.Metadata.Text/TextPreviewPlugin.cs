@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,13 +14,10 @@ namespace SkyCD.Plugin.Metadata.Text;
 /// <summary>Publishes a PNG of the bounded excerpt, with a plain UTF-8 fallback.</summary>
 public sealed class TextPreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => TextSchema.PreviewSchemaId;
     public string DisplayName => "Text Preview";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -54,13 +51,15 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
         this.renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
     }
 
-    public MediaDescriptor Descriptor =>
-        new(TextSchema.Extensions, TextSchema.ContentTypes, TextSchema.Preview);
+    public IReadOnlyList<string> SupportedExtensions => TextSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => TextSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         var extension = System.IO.Path.GetExtension(input.FileName) ?? string.Empty;
@@ -87,11 +86,11 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
 
         if (png is { Length: > 0 })
         {
-            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ThumbnailContentType, png);
+            properties[KnownPropertyKeys.Thumbnail] = png;
         }
         else
         {
-            properties[TextSchema.TextExcerpt] = new MediaPreviewArtifact(PreviewContentType, Encoding.UTF8.GetBytes(analysis.Excerpt));
+            properties[KnownPropertyKeys.Thumbnail] = analysis.Excerpt;
         }
 
         return MetadataGatheringResult.Success(SourceId);

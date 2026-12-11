@@ -17,21 +17,19 @@ public class TextMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsTheDocumentedAllowListOnly()
     {
-        var descriptor = new TextMetadataPlugin().Descriptor;
+        var descriptor = new TextMetadataPlugin();
 
-        Assert.Equal(TextSchema.Extensions, descriptor.Extensions);
-        Assert.Equal("skycd.text.metadata", descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
+        Assert.Equal(TextSchema.Extensions, descriptor.SupportedExtensions);
 
-        Assert.Contains(".txt", descriptor.Extensions);
-        Assert.Contains(".md", descriptor.Extensions);
-        Assert.Contains(".csv", descriptor.Extensions);
-        Assert.Contains(".cs", descriptor.Extensions);
+        Assert.Contains(".txt", descriptor.SupportedExtensions);
+        Assert.Contains(".md", descriptor.SupportedExtensions);
+        Assert.Contains(".csv", descriptor.SupportedExtensions);
+        Assert.Contains(".cs", descriptor.SupportedExtensions);
 
         // Office documents are out of scope and must not be claimed.
-        Assert.DoesNotContain(".docx", descriptor.Extensions);
-        Assert.DoesNotContain(".xlsx", descriptor.Extensions);
-        Assert.DoesNotContain(".pdf", descriptor.Extensions);
+        Assert.DoesNotContain(".docx", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".xlsx", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".pdf", descriptor.SupportedExtensions);
     }
 
     [Theory]
@@ -237,16 +235,6 @@ public class TextMetadataPluginTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new TextMetadataPlugin(), ".txt", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
-    }
-
-    [Fact]
-    public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
-    {
-        var schema = TextSchema.Metadata;
-        var result = await ExtractAsync(TextFixtures.Markdown(), ".md");
-
-        Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
     }
 
     [Fact]
