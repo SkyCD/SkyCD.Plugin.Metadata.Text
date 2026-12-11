@@ -19,19 +19,19 @@ public class TextMetadataPluginTests
     {
         var descriptor = new TextMetadataPlugin();
 
-        Assert.Equal(TextSchema.Extensions, descriptor.FileExtensions);
+        Assert.Equal(TextSchema.Extensions, descriptor.SupportedExtensions);
         Assert.Equal("skycd.text.metadata", descriptor.OutputSchemaId);
         Assert.Equal(1, descriptor.OutputSchemaVersion);
 
-        Assert.Contains(".txt", descriptor.FileExtensions);
-        Assert.Contains(".md", descriptor.FileExtensions);
-        Assert.Contains(".csv", descriptor.FileExtensions);
-        Assert.Contains(".cs", descriptor.FileExtensions);
+        Assert.Contains(".txt", descriptor.SupportedExtensions);
+        Assert.Contains(".md", descriptor.SupportedExtensions);
+        Assert.Contains(".csv", descriptor.SupportedExtensions);
+        Assert.Contains(".cs", descriptor.SupportedExtensions);
 
         // Office documents are out of scope and must not be claimed.
-        Assert.DoesNotContain(".docx", descriptor.FileExtensions);
-        Assert.DoesNotContain(".xlsx", descriptor.FileExtensions);
-        Assert.DoesNotContain(".pdf", descriptor.FileExtensions);
+        Assert.DoesNotContain(".docx", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".xlsx", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".pdf", descriptor.SupportedExtensions);
     }
 
     [Theory]

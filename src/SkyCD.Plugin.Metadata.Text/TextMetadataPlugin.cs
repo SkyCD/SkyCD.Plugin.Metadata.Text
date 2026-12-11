@@ -44,10 +44,10 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => TextSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => TextSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => TextSchema.MetadataUnits;
-    public IReadOnlyList<string> FileExtensions => TextSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => TextSchema.ContentTypes;
-    public int FilePriority => 0;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => TextSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => TextSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

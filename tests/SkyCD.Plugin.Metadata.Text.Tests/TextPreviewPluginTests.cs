@@ -22,8 +22,8 @@ public class TextPreviewPluginTests
     {
         var descriptor = new TextPreviewPlugin();
 
-        Assert.Equal(TextSchema.Extensions, descriptor.FileExtensions);
-        Assert.Equal(TextSchema.ContentTypes, descriptor.FileContentTypes);
+        Assert.Equal(TextSchema.Extensions, descriptor.SupportedExtensions);
+        Assert.Equal(TextSchema.ContentTypes, descriptor.SupportedContentTypes);
         Assert.Equal("skycd.text.preview", descriptor.OutputSchemaId);
         Assert.Equal([KnownPropertyKeys.Thumbnail, TextSchema.TextExcerpt], descriptor.OutputPropertyKeys);
     }
