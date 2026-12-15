@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ public sealed class TextMetadataPlugin : IMetadataGatherer
 
     private readonly TextPluginOptions options;
 
-    public TextMetadataPlugin(ITranslationRegistry registry, TextPluginOptions? options = null)
+    public TextMetadataPlugin(ITranslationService registry, TextPluginOptions? options = null)
     {
         this.options = options ?? TextPluginOptions.Default;
         ArgumentNullException.ThrowIfNull(registry);
