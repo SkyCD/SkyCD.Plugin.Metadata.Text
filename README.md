@@ -8,8 +8,8 @@
 
 A catalog entry for a text file usually tells you only its name and size. This plugin reads the
 beginning of every text file you add and keeps a short, searchable copy of it with the entry, along
-with plain facts about the file: its text encoding, line endings, line and character counts, and —
-for Markdown — the first heading as a title. It also draws a picture of those opening lines, so text
+with plain facts about the file: its text encoding, line endings, line and character counts, and,
+for Markdown, the first heading as a title. It also draws a picture of those opening lines, so text
 entries get a thumbnail instead of a blank tile. Your files are only ever read, never rewritten, and
 markup is stored and shown as plain text rather than rendered.
 
@@ -41,12 +41,12 @@ Tagged releases also publish the same package to the SkyCD GitHub Packages NuGet
    *Reading media metadata…*; only the leading part of each file is decoded, so a huge log stays quick.
 2. Select an imported file and press **Alt+Enter** (**Properties**). The preview panel shows the
    rendered page of the opening lines, and the property list now carries:
-   - `TextExcerpt` — the first 8192 characters of the file, as plain text;
-   - `Encoding` — for example `utf-8`, `utf-16le` or `iso-8859-1`;
-   - `LineEndings` — `lf`, `crlf`, `cr` or `mixed`;
+   - `TextExcerpt`: the first 8192 characters of the file, as plain text;
+   - `Encoding`: for example `utf-8`, `utf-16le` or `iso-8859-1`;
+   - `LineEndings`: `lf`, `crlf`, `cr` or `mixed`;
    - `LineCount`, `CharacterCount` and `TextKind`, the file category (`text`, `markdown`, `csv`,
      `structured` or `source`);
-   - `Title` — the first Markdown heading, when the file is Markdown, so `# Release notes` is stored
+   - `Title`: the first Markdown heading, when the file is Markdown, so `# Release notes` is stored
      as `Release notes`.
 3. Search by content: **Edit → Advanced find…**, add a **Custom property** condition keyed
    `TextExcerpt` with the *contains* comparison and a phrase such as `connection refused`, and every
