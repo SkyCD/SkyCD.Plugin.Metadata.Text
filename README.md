@@ -77,5 +77,3 @@ Office documents and other zipped or compound formats are deliberately not parse
 - Build and test: `dotnet build src/SkyCD.Plugin.Metadata.Text -c Release` and
   `dotnet test tests/SkyCD.Plugin.Metadata.Text.Tests -c Release`. Add `--locked-mode` to restore
   against the committed `packages.lock.json`.
-
-Licensed under MIT. See [LICENSE](LICENSE).
