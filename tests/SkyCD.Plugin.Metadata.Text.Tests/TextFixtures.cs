@@ -34,6 +34,25 @@ internal static class TextFixtures
     /// </summary>
     internal static byte[] Latin1(string text = "Café résumé") => Encoding.Latin1.GetBytes(text);
 
+    /// <summary>
+    /// Windows-1252 curly quotes in the 0x80-0x9F range. ISO-8859-1 would decode those bytes as C1 controls
+    /// and the binary check would reject the source.
+    /// </summary>
+    internal static byte[] Windows1252() =>
+    [
+        0x93, 0x51, 0x75, 0x6F, 0x74, 0x65, 0x64, 0x20, 0x74, 0x65, 0x78, 0x74, 0x94,
+        0x20, 0x61, 0x6E, 0x64, 0x20, 0x91, 0x6D, 0x6F, 0x72, 0x65, 0x92, 0x2E, 0x0A
+    ];
+
+    /// <summary>
+    /// ISO-8859-2 Polish text, which is not a supported refinement of the documented fallback.
+    /// </summary>
+    internal static byte[] Iso88592Text() =>
+    [
+        0x5A, 0x61, 0xBF, 0xF3, 0xB3, 0xE6, 0x20, 0x67, 0xEA, 0xB6, 0x6C, 0xB1, 0x20,
+        0x6A, 0x61, 0xBC, 0xF1, 0x0A
+    ];
+
     internal static byte[] Empty() => [];
 
     internal static byte[] Markdown(string title = "Release Notes", string body = "Some *emphasis* and a [link](https://example.com).") =>
@@ -57,6 +76,18 @@ internal static class TextFixtures
         {
             // Mostly NUL and C0 controls, with a plausible-looking text extension on the catalog entry.
             bytes[i] = (i % 4) switch { 0 => 0x00, 1 => 0x01, 2 => 0x1B, _ => (byte)(i % 251) };
+        }
+
+        return bytes;
+    }
+
+    /// <summary>Binary payload with high bytes, so strict UTF-8 fails before the binary check runs.</summary>
+    internal static byte[] BinaryWithHighBytes(int length = 512)
+    {
+        var bytes = new byte[length];
+        for (var i = 0; i < length; i++)
+        {
+            bytes[i] = (i % 4) switch { 0 => 0x00, 1 => 0x01, 2 => 0x1B, _ => 0xE9 };
         }
 
         return bytes;

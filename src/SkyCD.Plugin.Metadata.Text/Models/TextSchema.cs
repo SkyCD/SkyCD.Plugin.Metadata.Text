@@ -18,7 +18,7 @@ public static class TextSchema
 
     public const string PreviewSchemaId = "skycd.text.preview";
 
-    /// <summary>Detected character encoding, for example <c>utf-8</c>, <c>utf-16le</c> or <c>iso-8859-1</c>.</summary>
+    /// <summary>Detected character encoding, for example <c>utf-8</c>, <c>utf-16le</c>, <c>windows-1252</c> or <c>iso-8859-1</c>.</summary>
     public const string Encoding = "Encoding";
 
     /// <summary>True when the source opened with a byte order mark.</summary>
