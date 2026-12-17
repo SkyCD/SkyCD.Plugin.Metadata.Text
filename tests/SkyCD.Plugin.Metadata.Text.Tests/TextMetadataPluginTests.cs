@@ -74,6 +74,32 @@ public class TextMetadataPluginTests
     }
 
     [Fact]
+    public async Task BinaryContentWithHighBytes_IsStillRejectedAfterFallbackDetection()
+    {
+        await Assert.ThrowsAsync<BinaryContentRejectedException>(
+            () => ExtractAsync(TextFixtures.BinaryWithHighBytes(), ".txt"));
+    }
+
+    [Fact]
+    public async Task Windows1252Source_IsRefinedFromTheLegacyFallback()
+    {
+        var result = await ExtractAsync(TextFixtures.Windows1252(), ".txt");
+
+        Assert.Equal("windows-1252", Text(result, TextSchema.Encoding));
+        Assert.False(Boolean(result, TextSchema.HasByteOrderMark));
+        Assert.Equal("“Quoted text” and ‘more’.\n", Text(result, TextSchema.TextExcerpt));
+    }
+
+    [Fact]
+    public async Task UnsupportedLegacyCandidate_KeepsTheStableIso88591Fallback()
+    {
+        var result = await ExtractAsync(TextFixtures.Iso88592Text(), ".txt");
+
+        Assert.Equal("iso-8859-1", Text(result, TextSchema.Encoding));
+        Assert.False(Boolean(result, TextSchema.HasByteOrderMark));
+    }
+
+    [Fact]
     public async Task LineEndings_AreClassifiedIncludingMixedFiles()
     {
         Assert.Equal("lf", Text(await ExtractAsync(TextFixtures.WithLineEndings("\n", 3), ".txt"), TextSchema.LineEndings));

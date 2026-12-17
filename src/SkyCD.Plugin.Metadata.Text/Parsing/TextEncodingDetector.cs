@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using UtfUnknown;
 
 namespace SkyCD.Plugin.Metadata.Text.Parsing;
 
@@ -18,14 +19,21 @@ internal sealed record TextEncodingInfo(
 /// Identifies a source's character encoding and rejects binary content.
 /// </summary>
 /// <remarks>
-/// A byte order mark is authoritative and wins. Without one, strict UTF-8 validation decides between UTF-8
-/// and the documented ISO-8859-1 fallback; ISO-8859-1 maps every byte, so it never fails, which is why the
-/// binary decision is made on the decoded characters rather than the raw bytes. Detecting binary on decoded
-/// characters is also what lets UTF-16 sources pass: their NUL bytes are legitimate, and counting bytes
-/// would reject every one of them.
+/// A byte order mark is authoritative and wins. Without one, strict UTF-8 validation decides UTF-8; only a
+/// source that fails strict validation is passed to the detector, and only encodings that refine the
+/// documented ISO-8859-1 fallback are accepted. ISO-8859-1 maps every byte, so it never fails, which is why
+/// the binary decision is made on the decoded characters rather than the raw bytes. Detecting binary on
+/// decoded characters is also what lets UTF-16 sources pass: their NUL bytes are legitimate, and counting
+/// bytes would reject every one of them.
 /// </remarks>
 internal static class TextEncodingDetector
 {
+    /// <summary>Leading bytes handed to the detector; the rest of the scan window never reaches it.</summary>
+    private const int DetectionSampleBytes = 64 * 1024;
+
+    /// <summary>Below this confidence the detector is only guessing between single-byte code pages.</summary>
+    private const float MinimumDetectionConfidence = 0.6f;
+
     private static readonly byte[] Utf8Bom = [0xEF, 0xBB, 0xBF];
     private static readonly byte[] Utf32LeBom = [0xFF, 0xFE, 0x00, 0x00];
     private static readonly byte[] Utf32BeBom = [0x00, 0x00, 0xFE, 0xFF];
@@ -63,9 +71,42 @@ internal static class TextEncodingDetector
             return new TextEncodingInfo("utf-16be", Encoding.BigEndianUnicode, Utf16BeBom.Length, true);
         }
 
-        return IsValidUtf8(TrimIncompleteUtf8(data))
-            ? new TextEncodingInfo("utf-8", StrictUtf8, 0, false)
-            : new TextEncodingInfo("iso-8859-1", Encoding.Latin1, 0, false);
+        var payload = TrimIncompleteUtf8(data);
+        if (IsValidUtf8(payload))
+        {
+            return new TextEncodingInfo("utf-8", StrictUtf8, 0, false);
+        }
+
+        return DetectLegacy(payload) ?? new TextEncodingInfo("iso-8859-1", Encoding.Latin1, 0, false);
+    }
+
+    /// <summary>
+    /// Asks the detector only for a legacy refinement of the ISO-8859-1 fallback. Windows-1252 agrees with
+    /// ISO-8859-1 in the printable range and gives the 0x80-0x9F range its punctuation meaning instead of
+    /// C1 control characters. The published names are fixed here so a detector upgrade cannot rename a
+    /// stored schema value.
+    /// </summary>
+    private static TextEncodingInfo? DetectLegacy(ReadOnlySpan<byte> payload)
+    {
+        if (payload.IsEmpty)
+        {
+            return null;
+        }
+
+        var sample = payload[..Math.Min(payload.Length, DetectionSampleBytes)];
+        var detected = CharsetDetector.DetectFromBytes(sample).Detected;
+        if (detected is null || detected.Confidence < MinimumDetectionConfidence)
+        {
+            return null;
+        }
+
+        return detected.EncodingName?.ToLowerInvariant() switch
+        {
+            "iso-8859-1" => new TextEncodingInfo("iso-8859-1", Encoding.Latin1, 0, false),
+            "windows-1252" when detected.Encoding is not null =>
+                new TextEncodingInfo("windows-1252", detected.Encoding, 0, false),
+            _ => null
+        };
     }
 
     /// <summary>

@@ -42,7 +42,7 @@ Tagged releases also publish the same package to the SkyCD GitHub Packages NuGet
 2. Select an imported file and press **Alt+Enter** (**Properties**). The preview panel shows the
    rendered page of the opening lines, and the property list now carries:
    - `TextExcerpt`: the first 8192 characters of the file, as plain text;
-   - `Encoding`: for example `utf-8`, `utf-16le` or `iso-8859-1`;
+   - `Encoding`: for example `utf-8`, `utf-16le`, `windows-1252` or `iso-8859-1`;
    - `LineEndings`: `lf`, `crlf`, `cr` or `mixed`;
    - `LineCount`, `CharacterCount` and `TextKind`, the file category (`text`, `markdown`, `csv`,
      `structured` or `source`);
