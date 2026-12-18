@@ -67,6 +67,12 @@ SkyCD reports the reason as a warning during the import.
 `.tsx`, `.jsx`, `.css`, `.scss`, `.html`, `.htm`, `.sh`, `.bash`, `.ps1`, `.bat`, `.sql`, `.php`).
 Office documents and other zipped or compound formats are deliberately not parsed.
 
+## License
+
+[MIT](LICENSE). Bundled dependencies retain their own licenses:
+
+- [UTF.Unknown](third-party-licenses/UTF.Unknown) (MPL-1.1)
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Text/issues).
