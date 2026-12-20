@@ -19,10 +19,6 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
     public bool IsSupported(MetadataGatheringInput input) =>
         input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     /// <summary>
     /// Declared as the artifact's content type. A charset parameter is intentionally omitted: the payload is
     /// always UTF-8, and stating it once here keeps consumers from guessing per source encoding.
@@ -56,8 +52,8 @@ public sealed class TextPreviewPlugin : IMetadataGatherer
     public int GatheringPriority => 0;
     public bool IsOptIn => false;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
