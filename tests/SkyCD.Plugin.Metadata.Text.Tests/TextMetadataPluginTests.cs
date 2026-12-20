@@ -302,7 +302,7 @@ public class TextMetadataPluginTests
         using (var input = new MetadataGatheringInput("fixture" + extension, stream))
         {
             var properties = new Dictionary<string, object>();
-            await plugin.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
+            await plugin.GatherAsync(input, properties, token);
             return properties;
         }
     }
