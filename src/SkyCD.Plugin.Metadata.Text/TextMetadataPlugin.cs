@@ -1,10 +1,9 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Text.Models;
 using SkyCD.Plugin.Metadata.Text.Parsing;
 
@@ -18,7 +17,7 @@ namespace SkyCD.Plugin.Metadata.Text;
 /// embedded links are never followed. That is structural rather than a policy promise — the plugin holds
 /// bytes from a bounded source and no path, so there is nothing to resolve a reference against.
 /// </remarks>
-public sealed class TextMetadataPlugin : IMetadataGatherer
+public sealed class TextMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => TextSchema.MetadataSchemaId;
     public string DisplayName => "Text Metadata";

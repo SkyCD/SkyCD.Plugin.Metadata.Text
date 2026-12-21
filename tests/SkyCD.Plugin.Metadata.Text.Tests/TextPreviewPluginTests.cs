@@ -1,12 +1,12 @@
 using System.Linq;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
-using SkyCD.SDK.Capabilities.Media;
+
 using SkyCD.Plugin.Metadata.Text.Exceptions;
 using SkyCD.Plugin.Metadata.Text.Export;
 using Xunit;

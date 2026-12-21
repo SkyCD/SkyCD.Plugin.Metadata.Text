@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Text.Exceptions;
 using Xunit;
 using SkyCD.Plugin.Metadata.Text.Models;
@@ -295,7 +295,7 @@ public class TextMetadataPluginTests
     internal static Task<Dictionary<string, object>> ExtractAsync(byte[] text, string extension) =>
         GatherAsync(new TextMetadataPlugin(new RecordingTranslationService()), extension, new ByteArrayMetadataStream(text), CancellationToken.None);
 
-    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer plugin, string extension,
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability plugin, string extension,
         ByteArrayMetadataStream stream, CancellationToken token)
     {
         using (stream)
