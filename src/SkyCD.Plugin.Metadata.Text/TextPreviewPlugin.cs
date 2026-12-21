@@ -1,10 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Text.Export;
 using SkyCD.Plugin.Metadata.Text.Models;
 using SkyCD.Plugin.Metadata.Text.Parsing;
@@ -12,7 +12,7 @@ using SkyCD.Plugin.Metadata.Text.Parsing;
 namespace SkyCD.Plugin.Metadata.Text;
 
 /// <summary>Publishes a PNG of the bounded excerpt, with a plain UTF-8 fallback.</summary>
-public sealed class TextPreviewPlugin : IMetadataGatherer
+public sealed class TextPreviewPlugin : IMetadataGathererCapability
 {
     public string SourceId => TextSchema.PreviewSchemaId;
     public string DisplayName => "Text Preview";
